@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>冰雪城堡小助手｜EMT 語言遊戲</title>
+<style>
+:root{
+  --ice:#dff6ff;--ice2:#bde8ff;--blue:#477db7;--deep:#1e4776;
+  --white:#fff;--gold:#ffd76a;--ok:#53b98b;--bad:#df7b86;
+  --shadow:0 12px 35px rgba(28,74,117,.18);
+}
+*{box-sizing:border-box} body{margin:0;font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;background:linear-gradient(#dff7ff,#f8fdff);color:#173654}
+button{font:inherit}
+#app{min-height:100vh}
+header{height:72px;padding:10px 18px;display:flex;align-items:center;justify-content:space-between;gap:12px;
+background:rgba(255,255,255,.82);backdrop-filter:blur(10px);border-bottom:1px solid #c9e7f7;position:sticky;top:0;z-index:20}
+.brand{font-weight:900;color:var(--deep);letter-spacing:.5px}.brand small{display:block;font-size:11px;font-weight:500;color:#6b849b}
+.progressWrap{display:flex;align-items:center;gap:10px;min-width:250px}.progress{height:12px;background:#d8edf7;border-radius:99px;overflow:hidden;flex:1}.progress i{display:block;height:100%;background:linear-gradient(90deg,#65bfe9,#76d3a2);width:0%;transition:.4s}.count{font-size:13px;font-weight:800}
+.homeBtn{border:0;background:#edf7fc;border-radius:14px;padding:10px 14px;color:var(--deep);font-weight:800;cursor:pointer}
+main{padding:26px;max-width:1200px;margin:auto}.hero{text-align:center;margin:8px auto 24px;max-width:780px}.hero h1{font-size:clamp(28px,6vw,48px);margin:8px 0;color:#24517c}.hero p{margin:8px 0;color:#55748e}
+.castle{position:relative;min-height:260px;max-width:900px;margin:0 auto 30px;background:linear-gradient(#8bd4f4,#dff7ff);border:6px solid #fff;border-radius:34px;box-shadow:var(--shadow);overflow:hidden}
+.castle:before,.castle:after{content:"";position:absolute;bottom:0;width:110px;height:205px;background:linear-gradient(#c7eaff,#f9fdff);border:5px solid #fff;border-radius:55px 55px 12px 12px}
+.castle:before{left:11%;}.castle:after{right:11%}
+.turret{position:absolute;bottom:0;left:50%;transform:translateX(-50%);width:170px;height:235px;background:linear-gradient(#ccecff,#fff);border:6px solid #fff;border-radius:85px 85px 12px 12px;z-index:2}
+.turret:before{content:"❄";position:absolute;top:35px;left:50%;transform:translateX(-50%);font-size:60px;color:#76bde4}
+.turret:after{content:"";position:absolute;bottom:0;left:48px;width:74px;height:92px;background:#6e9bc1;border-radius:40px 40px 0 0}
+.castleTitle{position:absolute;z-index:3;left:0;right:0;top:12px;text-align:center;font-weight:900;color:#20517d}
+.rooms{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:16px;max-width:980px;margin:auto}
+.room{border:2px solid #d2e9f5;background:#fff;border-radius:22px;padding:16px;min-height:135px;box-shadow:0 7px 18px rgba(30,75,115,.10);cursor:pointer;transition:.18s;position:relative}
+.room:hover{transform:translateY(-3px);box-shadow:var(--shadow)} .room.done{border-color:#76c89e;background:#f3fff9}
+.room .icon{font-size:34px}.room h3{margin:5px 0 2px}.room p{margin:0;color:#6b8396;font-size:13px}.room .doneBadge{position:absolute;right:12px;top:10px;font-size:24px}
+.room .person{position:absolute;right:12px;bottom:12px;font-size:28px}
+.note{max-width:900px;margin:20px auto;background:#fff8dc;border:1px solid #f2dfa0;border-radius:16px;padding:12px 16px;font-size:13px;color:#6d5a25}
+
+.screen{max-width:1100px;margin:auto}.back{border:0;background:transparent;color:#35618a;font-weight:800;cursor:pointer;padding:0;margin:4px 0 12px}
+.roomHead{display:flex;align-items:center;justify-content:space-between;gap:14px;background:rgba(255,255,255,.85);border:1px solid #cce5f3;border-radius:20px;padding:14px 18px;margin-bottom:18px}
+.roomHead h2{margin:0}.roomHead p{margin:4px 0 0;color:#6a8498;font-size:13px}.mood{font-size:38px}
+.gameArea{display:grid;grid-template-columns:minmax(0,1fr) 280px;gap:18px}
+.scene{min-height:540px;background:linear-gradient(#d9f4ff,#fdfefe);border:1px solid #c7e4f2;border-radius:28px;box-shadow:var(--shadow);position:relative;overflow:hidden}
+.scene:before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 20% 20%,rgba(255,255,255,.9),transparent 25%),radial-gradient(circle at 80% 30%,rgba(255,255,255,.8),transparent 22%);pointer-events:none}
+.character{position:absolute;left:30px;top:26px;background:rgba(255,255,255,.75);border-radius:20px;padding:12px 14px;display:flex;align-items:center;gap:10px;font-weight:900;z-index:3}.avatar{font-size:44px}
+.taskBoard{position:absolute;left:25px;right:25px;bottom:24px;background:rgba(255,255,255,.92);border:1px solid #d3e7f0;border-radius:20px;padding:15px;z-index:4}.taskBoard h3{margin:0 0 7px}.hint{font-size:13px;color:#617d92;margin:0 0 8px}
+.item{position:absolute;cursor:pointer;user-select:none;touch-action:none;z-index:2;filter:drop-shadow(0 8px 5px rgba(0,0,0,.10));font-size:58px;transition:transform .12s}.item:hover{transform:scale(1.06)}
+.exclaim,.tick{position:absolute;top:-17px;right:-15px;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:900;font-size:19px;z-index:5;border:3px solid #fff}
+.exclaim{background:#e5a528;animation:pulse 1.4s infinite}.tick{background:#55b889}
+@keyframes pulse{50%{transform:scale(1.12)}}
+.toolTray{display:flex;gap:8px;flex-wrap:wrap}.tool{border:2px solid #cde3ee;background:#fff;border-radius:14px;padding:9px 12px;cursor:pointer}.tool.selected{border-color:#4b8ec2;background:#eef9ff}
+.primary{border:0;background:#4d8fc4;color:#fff;border-radius:14px;padding:11px 16px;font-weight:900;cursor:pointer}.primary:disabled{opacity:.5;cursor:not-allowed}
+.side{background:#fff;border:1px solid #cce5f3;border-radius:24px;padding:16px;box-shadow:0 8px 25px rgba(30,75,115,.08);height:max-content}.side h3{margin-top:0}.steps{font-size:13px;line-height:1.65}.steps b{color:#315f85}.target{background:#f1f9ff;border-radius:16px;padding:12px;margin-top:12px;font-size:14px}.target code{font-family:inherit;font-weight:900;color:#245d89}.response{margin-top:14px;min-height:64px;background:#fff8e5;border-radius:15px;padding:10px;font-size:13px}.response strong{display:block;color:#765d25;margin-bottom:4px}
+.overlay{position:fixed;inset:0;background:rgba(16,44,69,.55);display:none;place-items:center;z-index:50;padding:18px}.overlay.show{display:grid}.modal{max-width:500px;width:100%;background:#fff;border-radius:26px;padding:24px;text-align:center;box-shadow:0 25px 80px rgba(0,0,0,.3)}.modal .big{font-size:70px}.modal h2{margin:5px 0}.modal p{color:#627d91}.celebrate{font-size:50px;animation:pop .7s ease}.celebrateRow{display:flex;justify-content:center;gap:12px}@keyframes pop{50%{transform:scale(1.35) rotate(8deg)}}
+#toast{position:fixed;left:50%;bottom:28px;transform:translate(-50%,20px);opacity:0;background:#183f63;color:#fff;border-radius:999px;padding:10px 18px;font-weight:800;z-index:60;transition:.25s;pointer-events:none}#toast.show{opacity:1;transform:translate(-50%,0)}
+@media(max-width:800px){main{padding:15px}.gameArea{grid-template-columns:1fr}.scene{min-height:570px}.progressWrap{min-width:0;flex:1}.brand small{display:none}.roomHead{align-items:flex-start}.side{order:2}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="toast"></div>
+<div class="overlay" id="overlay">
+  <div class="modal" id="modal"></div>
+</div>
+<script>
+const rooms=[
+ {id:"bedroom",name:"Elsa 的睡房",icon:"🛏️",person:"Elsa",avatar:"👸🏻",bg:"bed",
+  tasks:[
+   {id:"pillow",name:"拾起枕頭",icon:"🛏️",type:"drag",prompt:"將枕頭拖到 Elsa 的床上。",target:"TY 幫 Elsa 執枕頭",client:"污糟。"},
+   {id:"toy",name:"收拾玩偶",icon:"🧸",type:"drag",prompt:"將玩偶放回玩具箱。",target:"TY 幫 Elsa 收拾玩偶",client:"亂晒喎。"},
+   {id:"blanket",name:"整理被鋪",icon:"🛌",type:"long",prompt:"長按被鋪 1 秒，幫 Elsa 整理床鋪。",target:"TY 幫 Elsa 整理被鋪",client:"張被好亂。"},
+   {id:"book",name:"放好故事書",icon:"📕",type:"tool",tool:"📚",prompt:"選擇書本工具，再點擊書架。",target:"TY 幫 Elsa 放好故事書",client:"我想睇書。"}
+ ]},
+ {id:"kitchen",name:"廚房",icon:"🍳",person:"Olaf",avatar:"⛄",bg:"kitchen",
+  tasks:[
+   {id:"veggies",name:"切菜",icon:"🥕",type:"long",prompt:"選擇刀，再長按蔬菜 1 秒。",tool:"🔪",target:"TY 幫雪人切菜",client:"切切切。"},
+   {id:"soup",name:"攪拌湯",icon:"🥣",type:"long",prompt:"選擇湯匙，再長按湯鍋。",tool:"🥄",target:"TY 幫雪人攪湯",client:"好香呀。"},
+   {id:"carrot",name:"放好紅蘿蔔",icon:"🥕",type:"drag",prompt:"將紅蘿蔔拖入籃子。",target:"TY 幫雪人放紅蘿蔔",client:"好多菜呀。"},
+   {id:"plate",name:"擺碗碟",icon:"🍽️",type:"tool",tool:"🍽️",prompt:"選擇碗碟工具，再點擊餐桌。",target:"TY 幫雪人擺碗碟",client:"準備食飯啦。"}
+ ]},
+ {id:"laundry",name:"洗衣房",icon:"👗",person:"Anna",avatar:"👩🏻‍🦰",bg:"laundry",
+  tasks:[
+   {id:"dress",name:"晾裙",icon:"👗",type:"drag",prompt:"將裙子拖到晾衣架。",target:"TY 幫 Anna 公主晾裙",client:"條裙跌咗。"},
+   {id:"sock",name:"晾襪子",icon:"🧦",type:"drag",prompt:"將襪子拖到晾衣架。",target:"TY 幫 Anna 晾襪子",client:"仲有襪喎。"},
+   {id:"washer",name:"洗衣服",icon:"🧺",type:"long",prompt:"長按洗衣機 1 秒，開始洗衣服。",target:"TY 幫 Anna 洗衣服",client:"好多衫要洗。"},
+   {id:"fold",name:"摺衣服",icon:"👚",type:"tool",tool:"👐",prompt:"選擇雙手工具，再點擊衣服籃。",target:"TY 幫 Anna 摺衣服",client:"唔該你呀。"}
+ ]},
+ {id:"toilet",name:"浴室",icon:"🪞",person:"Elsa",avatar:"👸🏻",bg:"bath",
+  tasks:[
+   {id:"mirror",name:"抹鏡",icon:"🪞",type:"long",prompt:"選擇毛巾，再長按鏡子 1 秒。",tool:"🧻",target:"哥哥幫 Elsa 抹鏡",client:"塊鏡好污糟。"},
+   {id:"towel",name:"掛毛巾",icon:"🧻",type:"drag",prompt:"將毛巾拖到掛架。",target:"TY 幫 Elsa 掛毛巾",client:"毛巾跌咗。"},
+   {id:"soap",name:"放好肥皂",icon:"🧼",type:"drag",prompt:"將肥皂拖到架上。",target:"TY 幫 Elsa 放好肥皂",client:"搵唔到肥皂。"},
+   {id:"brush",name:"放牙刷",icon:"🪥",type:"tool",tool:"🪥",prompt:"選擇牙刷工具，再點擊杯子。",target:"TY 幫 Elsa 放牙刷",client:"牙刷喺度。"}
+ ]},
+ {id:"cottage",name:"森林小屋",icon:"🏡",person:"Anna",avatar:"👩🏻‍🦰",bg:"cottage",
+  tasks:[
+   {id:"wood",name:"搬柴",icon:"🪵",type:"drag",prompt:"將木柴拖到籃子。",target:"TY 幫 Anna 搬木柴",client:"柴好重呀。"},
+   {id:"plant",name:"澆花",icon:"🌷",type:"long",prompt:"選擇水壺，再長按花朵。",tool:"🫗",target:"TY 幫 Anna 澆花",client:"啲花口渴。"},
+   {id:"window",name:"抹窗",icon:"🪟",type:"long",prompt:"選擇毛巾，再長按窗戶。",tool:"🧻",target:"TY 幫 Anna 抹窗",client:"窗好污糟。"},
+   {id:"basket",name:"收拾籃子",icon:"🧺",type:"drag",prompt:"將物品拖入籃子。",target:"TY 幫 Anna 收拾籃子",client:"好多嘢要執。"}
+ ]},
+ {id:"donkey",name:"小驢子小屋",icon:"🐴",person:"小驢子",avatar:"🐴",bg:"donkey",
+  tasks:[
+   {id:"hay",name:"餵草",icon:"🌾",type:"drag",prompt:"將乾草拖到小驢子的食盆。",target:"TY 幫小驢子餵草",client:"我肚餓呀。"},
+   {id:"brush",name:"刷毛",icon:"🪮",type:"long",prompt:"長按小驢子 1 秒幫佢刷毛。",target:"TY 幫小驢子刷毛",client:"痕痕呀。"},
+   {id:"water",name:"倒水",icon:"💧",type:"tool",tool:"🪣",prompt:"選擇水桶，再點擊水盆。",target:"TY 幫小驢子倒水",client:"我口渴呀。"},
+   {id:"carrot",name:"餵紅蘿蔔",icon:"🥕",type:"drag",prompt:"將紅蘿蔔拖到小驢子的食盆。",target:"TY 幫小驢子餵紅蘿蔔",client:"我要食蘿蔔。"}
+ ]}
+];
+
+const state={screen:"home",room:null,done:{},taskIndex:0,selectedTool:null,dragging:null,completed:0};
+rooms.forEach(r=>r.tasks.forEach(t=>state.done[r.id+"_"+t.id]=false));
+
+const $=s=>document.querySelector(s);
+function total(){return rooms.reduce((a,r)=>a+r.tasks.length,0)}
+function completed(){return Object.values(state.done).filter(Boolean).length}
+function toast(msg){const el=$("#toast");el.textContent=msg;el.classList.add("show");setTimeout(()=>el.classList.remove("show"),1700)}
+function render(){
+ const app=$("#app"); app.innerHTML="";
+ const head=document.createElement("header");
+ head.innerHTML=`<div class="brand">冰雪城堡小助手<small>EMT 語言教學示範遊戲</small></div>
+ <div class="progressWrap"><div class="progress"><i style="width:${completed()/total()*100}%"></i></div><span class="count">${completed()}/${total()}</span></div>
+ <button class="homeBtn" onclick="goHome()">⌂ 城堡</button>`;
+ app.appendChild(head);
+ if(state.screen==="home") renderHome(app); else renderRoom(app);
+}
+function renderHome(app){
+ const main=document.createElement("main");
+ main.innerHTML=`<section class="hero"><h1>冰雪城堡</h1><p>你係公主嘅小助手！去唔同房間幫大家完成日常工作吧。</p></section>
+ <div class="castle"><div class="castleTitle">❄️ 皇家冰雪城堡 ❄️</div><div class="turret"></div></div>
+ <div class="rooms" id="rooms"></div>
+ <div class="note">💡 完成工作後，房間會出現 ✓。每個工作都可以配合「等待 → 開放提示 → 選擇提示 → SAY 提示」進行語言互動。</div>`;
+ app.appendChild(main);
+ const grid=main.querySelector("#rooms");
+ rooms.forEach(r=>{
+   const all=r.tasks.every(t=>state.done[r.id+"_"+t.id]);
+   const d=document.createElement("button");d.className="room "+(all?"done":"");d.onclick=()=>openRoom(r.id);
+   d.innerHTML=`<div class="icon">${r.icon}</div><h3>${r.name}</h3><p>${r.tasks.filter(t=>state.done[r.id+"_"+t.id]).length}/${r.tasks.length} 項工作</p><div class="person">${r.avatar}</div>${all?'<div class="doneBadge">✓</div>':''}`;
+   grid.appendChild(d);
+ });
+ if(completed()===total() && total()>0) setTimeout(showWin,250);
+}
+function openRoom(id){state.screen="room";state.room=id;state.selectedTool=null;render()}
+function goHome(){state.screen="home";state.room=null;render()}
+function roomData(){return rooms.find(r=>r.id===state.room)}
+function renderRoom(app){
+ const r=roomData(); const main=document.createElement("main"); main.className="screen";
+ const all=r.tasks.every(t=>state.done[r.id+"_"+t.id]);
+ main.innerHTML=`<button class="back" onclick="goHome()">← 返回城堡</button>
+ <div class="roomHead"><div><h2>${r.icon} ${r.name}</h2><p>陪 ${r.person} 一起完成工作</p></div><div class="mood">${all?"😊":"😟"}</div></div>
+ <div class="gameArea"><section class="scene" id="scene"><div class="character"><span class="avatar">${r.avatar}</span><span>${r.person}</span></div></section>
+ <aside class="side"><h3>小助手任務</h3><div class="steps"><b>玩法：</b>先確認孩子知道物件名稱，再讓孩子嘗試說完整句子。必要時按 EMT 提示階梯逐步支援。</div><div class="target"><b>目前目標</b><br><code id="target"></code></div><div class="response" id="response"><strong>模擬回應</strong>尚未開始</div><hr><div id="taskList"></div></aside></div>`;
+ app.appendChild(main);
+ const scene=$("#scene"), list=$("#taskList");
+ r.tasks.forEach((t,i)=>{
+   const key=r.id+"_"+t.id;
+   const row=document.createElement("button");row.className="homeBtn";row.style.width="100%";row.style.marginBottom="8px";row.style.textAlign="left";
+   row.textContent=(state.done[key]?"✓ ":"⚠️ ")+(i+1)+". "+t.name; row.onclick=()=>startTask(i); list.appendChild(row);
+ });
+ startTask(state.taskIndex||0,true);
+}
+function startTask(i,silent=false){
+ const r=roomData(), t=r.tasks[i]; state.taskIndex=i;state.selectedTool=null;
+ $("#target").textContent=t.target; $("#response").innerHTML=`<strong>模擬回應</strong>${t.client}`;
+ const scene=$("#scene"); [...scene.querySelectorAll(".item")].forEach(x=>x.remove());
+ const pos=[["18%","30%"],["55%","30%"],["28%","48%"],["66%","48%"]][i];
+ const el=document.createElement("div");el.className="item";el.style.left=pos[0];el.style.top=pos[1];el.id="taskItem";
+ el.innerHTML=`<span class="itemIcon">${t.icon}</span><span class="exclaim">${state.done[r.id+"_"+t.id]?"✓":"!"}</span>`;
+ scene.appendChild(el);
+ if(state.done[r.id+"_"+t.id]){el.querySelector(".exclaim").className="tick";el.onclick=null;return}
+ if(t.type==="drag") setupDrag(el,t); else if(t.type==="long") setupLong(el,t); else setupTool(el,t);
+ if(!silent) toast("開始："+t.name);
+}
+function finishTask(t){
+ const r=roomData(),key=r.id+"_"+t.id;
+ if(state.done[key])return;state.done[key]=true;
+ $("#taskItem .exclaim").className="tick";$("#taskItem .exclaim").textContent="✓";
+ $("#response").innerHTML=`<strong>完成！</strong>「${t.target}」`;
+ celebrateSmall(); new AudioContextSafe();
+ setTimeout(()=>{const next=r.tasks.findIndex((x,idx)=>!state.done[r.id+"_"+x.id]); if(next>=0)startTask(next); else {toast("房間完成！🎉");setTimeout(goHome,900)}},900);
+}
+function setupDrag(el,t){
+ let dragging=false,offX=0,offY=0;
+ const down=e=>{dragging=true;const p=e.touches?e.touches[0]:e;const b=el.getBoundingClientRect();offX=p.clientX-b.left;offY=p.clientY-b.top;e.preventDefault()};
+ const move=e=>{if(!dragging)return;const p=e.touches?e.touches[0]:e;const s=$("#scene").getBoundingClientRect();el.style.left=(p.clientX-s.left-offX)/s.width*100+"%";el.style.top=(p.clientY-s.top-offY)/s.height*100+"%"};
+ const up=e=>{if(!dragging)return;dragging=false;const s=$("#scene").getBoundingClientRect();const x=parseFloat(el.style.left),y=parseFloat(el.style.top);if(x>40&&y>20&&y<80)finishTask(t);else toast("再試一次，拖到正確位置！")};
+ el.addEventListener("mousedown",down);window.addEventListener("mousemove",move);window.addEventListener("mouseup",up);
+ el.addEventListener("touchstart",down,{passive:false});window.addEventListener("touchmove",move,{passive:false});window.addEventListener("touchend",up);
+}
+function setupLong(el,t){
+ let timer; const start=e=>{e.preventDefault();timer=setTimeout(()=>finishTask(t),1000);toast("繼續按住……")};const end=()=>clearTimeout(timer);
+ el.addEventListener("mousedown",start);el.addEventListener("mouseup",end);el.addEventListener("mouseleave",end);
+ el.addEventListener("touchstart",start,{passive:false});el.addEventListener("touchend",end);
+}
+function setupTool(el,t){
+ const scene=$("#scene");
+ const tray=document.createElement("div");tray.className="toolTray";tray.style.position="absolute";tray.style.right="18px";tray.style.top="18px";tray.style.zIndex="5";
+ const b=document.createElement("button");b.className="tool";b.textContent=t.tool||"🧰 工具";b.onclick=()=>{state.selectedTool=t.tool||true;b.classList.add("selected");toast("已選擇工具，請點擊工作物件")};
+ tray.appendChild(b);scene.appendChild(tray);
+ el.onclick=()=>{if(state.selectedTool)finishTask(t);else toast("先選擇合適的工具！")};
+}
+function celebrateSmall(){const el=document.createElement("div");el.style.position="absolute";el.style.left="50%";el.style.top="35%";el.style.zIndex="8";el.style.fontSize="58px";el.textContent="✨🎉✨";el.style.transform="translate(-50%,-50%)";$("#scene").appendChild(el);setTimeout(()=>el.remove(),700)}
+function new AudioContextSafe(){try{const A=window.AudioContext||window.webkitAudioContext;if(!A)return;const c=new A(),o=c.createOscillator(),g=c.createGain();o.type="sine";o.frequency.setValueAtTime(660,c.currentTime);o.frequency.exponentialRampToValueAtTime(990,c.currentTime+.18);g.gain.setValueAtTime(.001,c.currentTime);g.gain.exponentialRampToValueAtTime(.15,c.currentTime+.02);g.gain.exponentialRampToValueAtTime(.001,c.currentTime+.32);o.connect(g).connect(c.destination);o.start();o.stop(c.currentTime+.34)}catch(e){}}
+function showWin(){
+ $("#overlay").classList.add("show");$("#modal").innerHTML=`<div class="celebrateRow"><div class="celebrate">🎉</div><div class="celebrate">❄️</div><div class="celebrate">🎉</div></div><h2>全部完成！</h2><p>你已經幫城堡裡所有人完成工作，成為最棒的小助手！</p><button class="primary" onclick="location.reload()">重新開始</button>`;
+}
+render();
+</script>
+</body>
+</html>
